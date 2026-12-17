@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan Siklus Air - Kuis Kelas 4 MI</title>
+<style>
+:root{--blue:#2498d5;--navy:#17476b;--yellow:#ffd65a;--green:#28a879;--red:#e76b6b;--ink:#24445b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family: "Trebuchet MS",Arial,sans-serif;color:var(--ink);background:linear-gradient(145deg,#dff6ff,#fff5ce 55%,#e3f8e9);padding:20px}
+.wrap{max-width:760px;margin:0 auto}
+header{text-align:center;padding:16px 10px 22px}
+.cloud{font-size:46px}
+h1{font-size:clamp(1.8rem,5vw,2.7rem);margin:8px 0;color:#176b9b}
+.subtitle{margin:0;font-size:1.05rem}
+.card{background:#fff;border:3px solid #fff;border-radius:26px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 30px #34708a20}
+.intro{text-align:center}
+.intro p{line-height:1.6}
+.primary,.option,.secondary{border:0;border-radius:16px;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(.97);transform:translateY(-2px)}
+button:focus-visible{outline:4px solid #17476b;outline-offset:3px}
+.primary{background:var(--blue);color:#fff;padding:17px 28px;font-size:1.15rem;margin-top:12px;min-height:58px}
+.secondary{background:#e7f4fb;color:#176b9b;padding:14px 20px;font-size:1rem;min-height:52px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font-weight:800;margin-bottom:14px}
+.pill{background:#fff2bd;padding:9px 14px;border-radius:99px}
+.track{height:13px;background:#e8f2f6;border-radius:99px;overflow:hidden;margin-bottom:24px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#27b7d7,#31b77e);transition:width .25s}
+.question{font-size:clamp(1.2rem,3.8vw,1.55rem);line-height:1.45;margin:0 0 20px}
+.options{display:grid;gap:12px}
+.option{width:100%;text-align:left;background:#f0f8fc;color:var(--ink);padding:16px;font-size:1.05rem;min-height:60px;border:2px solid #dceef6;display:flex;gap:12px;align-items:center}
+.letter{background:#d5effb;color:#176b9b;border-radius:10px;min-width:36px;height:36px;display:grid;place-items:center;font-weight:900}
+.option:disabled{cursor:default;transform:none;opacity:1}
+.option.correct{background:#e2f8ec;border-color:#55bd83}
+.option.wrong{background:#fff0ee;border-color:#e98b7e}
+.feedback{margin-top:18px;padding:16px;border-radius:16px;line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#e4f8ed;border:2px solid #8ed5aa}
+.feedback.bad{background:#fff1ed;border:2px solid #f0aaa0}
+.controls{display:flex;justify-content:flex-end;margin-top:18px}
+.result{text-align:center}
+.score{font-size:3.5rem;font-weight:900;color:#168c71;margin:10px}
+.result p{line-height:1.6}
+.hidden{display:none!important}
+footer{text-align:center;font-size:.9rem;padding:18px 8px;color:#55758a}
+@media(max-width:480px){body{padding:12px}.card{border-radius:20px}.option{font-size:1rem;padding:13px}.topline{font-size:.95rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="cloud" aria-hidden="true">☀️ ☁️ 💧</div>
+  <h1>Petualangan Siklus Air</h1>
+  <p class="subtitle">Kuis IPA Kelas IV MI • Ayo jadi penjelajah air!</p>
+</header>
+
+<main class="card">
+  <section id="intro" class="intro">
+    <h2>Halo, Penjelajah Cilik! 🌈</h2>
+    <p>Air di bumi selalu bergerak dan mengalami perubahan. Yuk, uji pengetahuanmu tentang perjalanan air melalui 10 soal seru!</p>
+    <p><strong>Petunjuk:</strong> Pilih satu jawaban yang paling tepat. Setelah menjawab, baca umpan balik untuk mengetahui alasannya.</p>
+    <button class="primary" id="startBtn">Mulai Kuis 🚀</button>
+  </section>
+
+  <section id="quiz" class="hidden" aria-live="polite">
+    <div class="topline">
+      <span class="pill" id="counter">Soal 1 dari 10</span>
+      <span class="pill" id="scoreNow">Skor: 0</span>
+    </div>
+    <div class="track" aria-label="Kemajuan kuis"><div class="fill" id="progress"></div></div>
+    <h2 class="question" id="question"></h2>
+    <div class="options" id="options"></div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    <div class="controls">
+      <button class="primary hidden" id="nextBtn">Soal Berikutnya ➜</button>
+    </div>
+  </section>
+
+  <section id="result" class="result hidden">
+    <div style="font-size:3rem">🏆🌟</div>
+    <h2>Kuis Selesai!</h2>
+    <p>Hebat! Kamu sudah menyelesaikan Petualangan Siklus Air.</p>
+    <div class="score" id="finalScore">0</div>
+    <p id="summary"></p>
+    <p id="message"></p>
+    <button class="primary" id="restartBtn">Ulangi Kuis 🔄</button>
+  </section>
+</main>
+<footer>Terus belajar dan jaga air bersih di sekitar kita! 💙</footer>
+</div>
+
+<script>
+const questions = [
+ {q:"Apa yang dimaksud dengan siklus air?",a:["Perjalanan air yang berlangsung terus-menerus di bumi","Proses air berubah menjadi tanah","Peristiwa air menghilang selamanya","Perjalanan air hanya dari sungai ke laut"],c:0,why:"Siklus air adalah proses perputaran air dari bumi ke atmosfer dan kembali lagi ke bumi secara terus-menerus."},
+ {q:"Apa nama proses ketika air laut, sungai, dan danau berubah menjadi uap karena panas matahari?",a:["Kondensasi","Evaporasi","Presipitasi","Infiltrasi"],c:1,why:"Evaporasi atau penguapan terjadi ketika panas matahari mengubah air menjadi uap air."},
+ {q:"Uap air yang naik ke udara kemudian mendingin dan berubah menjadi titik-titik air. Proses ini disebut ...",a:["Penguapan","Pengaliran","Kondensasi","Penyerapan"],c:2,why:"Kondensasi adalah proses perubahan uap air menjadi titik-titik air yang dapat membentuk awan."},
+ {q:"Awan yang sudah mengandung banyak titik air dapat menurunkan ...",a:["Pasir","Hujan","Asap","Cahaya"],c:1,why:"Presipitasi adalah jatuhnya air dari awan ke bumi, misalnya dalam bentuk hujan."},
+ {q:"Sumber energi utama yang membantu terjadinya penguapan air adalah ...",a:["Bulan","Angin malam","Panas matahari","Cahaya lampu"],c:2,why:"Panas matahari memberikan energi untuk mengubah air di permukaan bumi menjadi uap air."},
+ {q:"Setelah hujan turun, sebagian air meresap ke dalam tanah. Proses ini disebut ...",a:["Infiltrasi","Evaporasi","Kondensasi","Presipitasi"],c:0,why:"Infiltrasi adalah proses meresapnya air ke dalam tanah dan dapat membantu mengisi air tanah."},
+ {q:"Manakah contoh tempat berkumpulnya air di permukaan bumi?",a:["Awan dan asap","Sungai dan danau","Matahari dan bintang","Gunung dan bukit"],c:1,why:"Sungai dan danau merupakan tempat air terkumpul di permukaan bumi."},
+ {q:"Mengapa air hujan penting bagi kehidupan manusia, hewan, dan tumbuhan?",a:["Karena membuat udara selalu panas","Karena menjadi salah satu sumber air bagi kehidupan","Karena menghentikan semua penguapan","Karena mengubah semua tanah menjadi air"],c:1,why:"Air hujan membantu menyediakan air untuk minum, pertanian, dan berbagai kebutuhan makhluk hidup."},
+ {q:"Kegiatan manusia yang dapat membantu menjaga ketersediaan air tanah adalah ...",a:["Menutup semua tanah dengan semen","Membuang sampah ke sungai","Menanam pohon dan menjaga daerah resapan","Menebang pohon di sekitar mata air"],c:2,why:"Pohon dan tanah yang terbuka membantu air hujan meresap ke dalam tanah."},
+ {q:"Manakah urutan sederhana proses siklus air yang tepat?",a:["Hujan → penguapan → awan → uap air","Penguapan → kondensasi → hujan → air kembali ke bumi","Kondensasi → hujan → matahari → penguapan berhenti","Air tanah → salju → asap → hujan"],c:1,why:"Air menguap karena panas matahari, mengalami kondensasi membentuk awan, lalu turun sebagai hujan dan kembali ke bumi."}
+];
+
+let current=0, score=0, answered=false;
+const $ = id => document.getElementById(id);
+function show(section){["intro","quiz","result"].forEach(id=>$(id).classList.toggle("hidden",id!==section));}
+function start(){current=0;score=0;show("quiz");renderQuestion();}
+function renderQuestion(){
+ answered=false;
+ const item=questions[current];
+ $("counter").textContent=`Soal ${current+1} dari ${questions.length}`;
+ $("scoreNow").textContent=`Skor: ${score}`;
+ $("progress").style.width=`${(current/questions.length)*100}%`;
+ $("question").textContent=item.q;
+ $("feedback").className="feedback";
+ $("feedback").textContent="";
+ $("nextBtn").classList.add("hidden");
+ $("nextBtn").textContent=current===questions.length-1?"Lihat Hasil 🏆":"Soal Berikutnya ➜";
+ $("options").innerHTML="";
+ item.a.forEach((answer,index)=>{
+   const button=document.createElement("button");
+   button.className="option";
+   button.innerHTML=`<span class="letter">${String.fromCharCode(65+index)}</span><span></span>`;
+   button.querySelector("span:last-child").textContent=answer;
+   button.addEventListener("click",()=>choose(index));
+   $("options").appendChild(button);
+ });
+}
+function choose(index){
+ if(answered)return;
+ answered=true;
+ const item=questions[current];
+ const buttons=[...$("options").querySelectorAll("button")];
+ buttons.forEach((button,i)=>{
+   button.disabled=true;
+   if(i===item.c)button.classList.add("correct");
+   else if(i===index)button.classList.add("wrong");
+ });
+ const good=index===item.c;
+ if(good)score+=10;
+ $("scoreNow").textContent=`Skor: ${score}`;
+ $("feedback").className=`feedback show ${good?"good":"bad"}`;
+ $("feedback").textContent=(good?"🎉 Hebat! Jawabanmu benar. ":"💡 Belum tepat, tetap semangat! ")+item.why;
+ $("nextBtn").classList.remove("hidden");
+ $("progress").style.width=`${((current+1)/questions.length)*100}%`;
+}
+function next(){
+ if(!answered)return;
+ current++;
+ if(current<questions.length)renderQuestion();
+ else finish();
+}
+function finish(){
+ show("result");
+ const correct=score/10, wrong=questions.length-correct;
+ $("finalScore").textContent=score;
+ $("summary").textContent=`Jawaban benar: ${correct} • Jawaban belum tepat: ${wrong} • Total soal: ${questions.length}`;
+ $("message").textContent=score===100?"Luar biasa! Kamu ahli siklus air! 🌟":score>=70?"Bagus sekali! Terus tingkatkan pengetahuanmu! 🌈":"Jangan menyerah! Baca kembali materi siklus air dan coba lagi, ya! 💪";
+ $("progress").style.width="100%";
+}
+$("startBtn").addEventListener("click",start);
+$("nextBtn").addEventListener("click",next);
+$("restartBtn").addEventListener("click",start);
+</script>
+</body>
+</html>
